@@ -28,6 +28,23 @@ const send = asyncHandler(async (req, res) => {
       ticketId: req.params.ticketId,
       message,
     });
+
+    // Stop any active AI voice session on this ticket when a human agent replies
+    if (senderType === "agent") {
+      io.of("/voice")
+        .to(`voice:ticket:${req.params.ticketId}`)
+        .emit("voice:handoff", {
+          reason: "agent_joined",
+          message: "A human support agent has joined this conversation.",
+        });
+      const voiceSockets = await io
+        .of("/voice")
+        .in(`voice:ticket:${req.params.ticketId}`)
+        .fetchSockets();
+      for (const vs of voiceSockets) {
+        vs.disconnect(true);
+      }
+    }
   }
 
   sendCreated(res, { message }, "Message sent.");

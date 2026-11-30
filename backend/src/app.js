@@ -12,9 +12,10 @@ const app = express();
 // ─── Special CORS for Widget Routes (must be BEFORE helmet) ──────
 // These routes are embedded on third-party sites — need full cross-origin access
 const widgetCors = cors({
-  origin: "*",
+  origin: (origin, callback) => callback(null, true),
+  credentials: true,
   methods: ["GET", "POST", "OPTIONS"],
-  allowedHeaders: ["Content-Type"],
+  allowedHeaders: ["Content-Type", "Authorization"],
 });
 
 app.use("/api/widget", widgetCors);
@@ -38,8 +39,9 @@ const allowedOrigins = (process.env.ALLOWED_ORIGINS || "http://localhost:3000")
   .split(",")
   .map((o) => o.trim());
 
-app.use(
-  cors({
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api/widget")) return next();
+  return cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, Postman)
       if (!origin || allowedOrigins.includes(origin)) {
@@ -51,8 +53,8 @@ app.use(
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+  })(req, res, next);
+});
 
 // ─── Body Parsing ─────────────────────────────────────────────────
 app.use(express.json({ limit: "10mb" }));

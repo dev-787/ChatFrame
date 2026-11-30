@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const TICKET_STATUS = ["open", "escalated", "in_progress", "resolved", "closed"];
 const TICKET_PRIORITY = ["low", "medium", "high", "urgent"];
-const TICKET_CHANNEL = ["live_chat", "email", "widget"];
+const TICKET_CHANNEL = ["live_chat", "email", "widget", "voice"];
 
 const ticketSchema = new mongoose.Schema(
   {

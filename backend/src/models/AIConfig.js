@@ -54,6 +54,20 @@ const aiConfigSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    voiceEnabled: {
+      type: Boolean,
+      default: true,
+    },
+    voiceMaxDurationSeconds: {
+      type: Number,
+      default: 300,
+      min: 30,
+      max: 900,
+    },
+    voiceSupportedLanguages: {
+      type: [String],
+      default: ["en", "hi", "gu", "ta"],
+    },
   },
   {
     timestamps: true,

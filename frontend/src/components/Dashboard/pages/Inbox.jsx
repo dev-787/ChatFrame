@@ -184,7 +184,9 @@ const Inbox = ({ initialCustomerId }) => {
           id: message._id,
           isAiGenerated: message.isAiGenerated || false,
           aiConfidence: message.aiConfidence || null,
-          isSummary: message.isSummary || false
+          isSummary: message.isSummary || false,
+          modality: message.modality || 'text',
+          turnStatus: message.turnStatus || 'complete'
         };
 
         const isDuplicate = existingChat.messages.some(m => m.id === mappedMsg.id);
@@ -337,7 +339,9 @@ const Inbox = ({ initialCustomerId }) => {
             id: msg._id,
             isAiGenerated: msg.isAiGenerated || false,
             aiConfidence: msg.aiConfidence || null,
-            isSummary: msg.isSummary || false
+            isSummary: msg.isSummary || false,
+            modality: msg.modality || 'text',
+            turnStatus: msg.turnStatus || 'complete'
           })),
           suggestions: [
             "Thanks for reaching out! I'll help you with that.",
@@ -640,6 +644,11 @@ const Inbox = ({ initialCustomerId }) => {
                       {String(m.text || m.content || '')}
                     </div>
                     <div className="inbox__msg-time">
+                      {m.modality === 'voice' && (
+                        <span style={{ marginRight: 6, fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
+                          🎙️ Voice{m.turnStatus && m.turnStatus !== 'complete' ? ` (${m.turnStatus})` : ''}
+                        </span>
+                      )}
                       {String(m.time || '')}
                     </div>
                   </div>

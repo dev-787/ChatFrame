@@ -55,7 +55,7 @@ class AIService {
     if (!tenantId || !customerMessage) return { kbContext: '', topScore: 0, retrievalError: null };
 
     try {
-      const matches = await searchSimilarChunks(tenantId, customerMessage, 5);
+      const matches = await searchSimilarChunks(tenantId, customerMessage, 12);
       if (!matches || matches.length === 0) return { kbContext: '', topScore: 0, retrievalError: null };
 
       // Ensure matches are sorted by score descending
@@ -73,6 +73,22 @@ class AIService {
         knowledgeLines = matchesWithText.map(
           (m) => `[${(m.metadata.category || 'GENERAL').toUpperCase()}] ${m.metadata.title || 'Knowledge'}: ${m.metadata.text || m.metadata.content}`
         );
+
+        // If top hit is a pricing chunk (e.g. overview query), include sibling active pricing chunks for completeness
+        if (validMatches[0]?.metadata?.category === 'pricing') {
+          const existingIds = new Set(matchesWithText.map((m) => String(m.id)));
+          const siblingPricing = await KnowledgeChunk.find({
+            tenantId,
+            category: 'pricing',
+            needsReview: false,
+            status: 'active',
+          }).lean();
+          for (const c of siblingPricing) {
+            if (!existingIds.has(String(c._id))) {
+              knowledgeLines.push(`[PRICING] ${c.title}: ${c.content}`);
+            }
+          }
+        }
       } else {
         const chunkIds = validMatches.map((m) => m.id);
         const validObjectIds = chunkIds.filter((id) => mongoose.Types.ObjectId.isValid(id));
@@ -234,7 +250,8 @@ You MUST respond with valid JSON in this exact shape:
 GROUNDING RULES:
 1. If the provided knowledge base context contains sufficient information to answer the customer's question, answer accurately and set "grounded": true with "confidence": 1.0.
 2. If the provided knowledge base context does NOT contain information to answer the question, state politely that the knowledge base does not contain that information and offer to connect them with a support representative. In this case, set "grounded": false and "confidence": 0.20.
-3. Do NOT invent order details, pricing, or company policies not present in the provided knowledge base.`;
+3. Do NOT invent order details, pricing, or company policies not present in the provided knowledge base.
+4. If retrieved knowledge base chunks contain conflicting or contradictory policies, do NOT pick one arbitrarily; briefly note the conflict and offer to connect the customer with a human support representative.`;
   }
 
   _buildConversationContext(conversationHistory) {

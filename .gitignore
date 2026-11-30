@@ -47,6 +47,8 @@ test/
 __tests__/
 
 # Plan and checklist documents
+*.md
+!README.md
 AI_FIX_ACTION_PLAN.md
 AI_NOT_WORKING_FIX.md
 RENDER_ENV_CHECKLIST.md

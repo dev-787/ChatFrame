@@ -7,6 +7,7 @@ const app = require("./app");
 const connectDB = require("./config/db");
 const { connectRedis } = require("./config/redis");
 const initSockets = require("./sockets");
+const initVoiceNamespace = require("./sockets/voiceNamespace");
 
 const PORT = process.env.PORT || 5000;
 
@@ -36,6 +37,7 @@ const bootstrap = async () => {
 
     // 5. Init socket handlers
     initSockets(io);
+    initVoiceNamespace(io);
 
     // Attach io to app so controllers can emit events if needed
     app.set("io", io);

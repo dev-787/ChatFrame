@@ -94,9 +94,11 @@ class ApiService {
         }
 
         this.clearAuth();
-        // Redirect to login if we're in a browser environment and not already on the login page or trying to log in
-        const isLoginPage = typeof window !== 'undefined' && window.location.pathname === '/login';
-        if (typeof window !== 'undefined' && !isLoginPage && !isLoginEndpoint) {
+        // Only force-redirect to /login when on a protected route (never hijack public pages like /home, /signup, /onboarding)
+        const publicPaths = ['/', '/home', '/login', '/signup', '/onboarding'];
+        const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+        const isPublicPage = publicPaths.includes(currentPath);
+        if (typeof window !== 'undefined' && !isPublicPage && !isLoginEndpoint) {
           window.location.href = '/login';
         }
         throw new ApiError(data.message || 'Authentication required', 401);

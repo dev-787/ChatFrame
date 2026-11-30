@@ -50,6 +50,25 @@ const messageSchema = new mongoose.Schema(
       type: [String], // URLs
       default: [],
     },
+    modality: {
+      type: String,
+      enum: ["text", "voice"],
+      default: "text",
+    },
+    language: {
+      type: String,
+      default: null,
+    },
+    voiceSessionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "VoiceSession",
+      default: null,
+    },
+    turnStatus: {
+      type: String,
+      enum: ["complete", "interrupted", "incomplete"],
+      default: "complete",
+    },
   },
   {
     timestamps: true,
