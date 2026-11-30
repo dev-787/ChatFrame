@@ -135,12 +135,18 @@ async function issueVoiceSession({ widgetKey, ticketId = null, language = "auto"
   const isVoiceEnabled = aiConfig.voiceEnabled !== false;
   const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY);
 
-  if (!isAiEnabled || !isVoiceEnabled || !hasGeminiKey) {
+  if (!hasGeminiKey) {
+    logger.warn("[VOICE_AUTH] Voice unavailable — GEMINI_API_KEY not configured", {
+      tenantId: config.tenantId,
+    });
+    throw new AppError("Voice AI service unavailable — API key not configured.", 503);
+  }
+
+  if (!isAiEnabled || !isVoiceEnabled) {
     logger.warn("[VOICE_AUTH] Voice disabled for tenant", {
       tenantId: config.tenantId,
       isAiEnabled,
       isVoiceEnabled,
-      hasGeminiKey,
     });
     throw new AppError("Voice AI is currently disabled for this workspace.", 403);
   }

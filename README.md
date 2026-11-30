@@ -14,6 +14,39 @@ ChatFrame is a multi-tenant SaaS platform that lets businesses embed an AI-power
 
 ---
 
+### Run ChatFrame with Docker
+
+**Prerequisites:** Docker Desktop / Docker Engine with Docker Compose v2+.
+
+Start the full stack (Frontend, Backend, MongoDB, Redis) with one command — no `.env` file or external API keys required:
+
+```bash
+docker compose up --build
+```
+
+- **Frontend URL:** http://localhost:3000
+- **Backend Health URL:** http://localhost:5000/api/health
+
+Stop all containers:
+
+```bash
+docker compose down
+```
+
+Reset local persistent MongoDB and Redis data:
+
+```bash
+docker compose down -v
+```
+
+**Optional AI & Knowledge Base Credentials:**  
+Copy `.env.example` to `.env` and add `GEMINI_API_KEY` (for AI auto-replies and Gemini Live voice) and `PINECONE_API_KEY` (for vector KB retrieval), then run `docker compose up --build`.
+
+**Features available without external AI credentials:**  
+Homepage, company & agent onboarding, JWT authentication, dashboard analytics, ticket management, live human-agent inbox (Socket.IO), widget customization, CSAT, and embeddable widget messaging (gracefully reporting when AI keys are not configured).
+
+---
+
 ## Tech Stack
 
 **Frontend**

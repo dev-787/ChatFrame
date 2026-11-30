@@ -41,6 +41,8 @@ router.get("/health", (req, res) => {
   const aiStatus = {
     enabled: aiService.isAIEnabled(),
     configured: !!process.env.GEMINI_API_KEY,
+    pineconeConfigured: !!process.env.PINECONE_API_KEY,
+    voiceAvailable: !!process.env.GEMINI_API_KEY,
     autoReplyEnabled: process.env.AI_AUTO_REPLY_ENABLED === 'true',
     confidenceThreshold: process.env.AI_CONFIDENCE_THRESHOLD || 'not set',
   };

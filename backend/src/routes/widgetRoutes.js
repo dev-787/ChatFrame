@@ -62,7 +62,9 @@ router.get("/widget.js", (req, res) => {
     API_BASE = `${protocol}://${host}/api`;
   }
 
-  const widgetPath = path.resolve(__dirname, "../../../frontend/public/chatframe-widget.js");
+  const devWidgetPath = path.resolve(__dirname, "../../../frontend/public/chatframe-widget.js");
+  const bundledWidgetPath = path.resolve(__dirname, "../assets/chatframe-widget.js");
+  const widgetPath = fs.existsSync(devWidgetPath) ? devWidgetPath : bundledWidgetPath;
   let widgetScript = fs.readFileSync(widgetPath, "utf8");
   widgetScript = widgetScript.replace("'http://localhost:5000/api'", `'${API_BASE}'`);
 
@@ -361,7 +363,10 @@ router.post("/message", asyncHandler(async (req, res) => {
   
   sendSuccess(res, { 
     ticketId: ticket._id,
-    response: aiResponse 
+    response: aiResponse,
+    aiUnavailableReason: !process.env.GEMINI_API_KEY
+      ? "AI service unavailable — API key not configured."
+      : null,
   }, "Message sent");
 }));
 

@@ -5,6 +5,7 @@ const { KnowledgeSource, SOURCE_TYPES, SOURCE_STATUS } = require("../models/Know
 const { KnowledgeChunk } = require("../models/KnowledgeChunk");
 const { KnowledgeFlag } = require("../models/KnowledgeFlag");
 const logger = require("../utils/logger");
+const AppError = require("../utils/AppError");
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
@@ -58,7 +59,7 @@ const computeContentHash = (text) => {
  */
 const callIngestionAgent = async (sourceType, sourceRef, rawText) => {
   if (!process.env.GEMINI_API_KEY) {
-    throw new Error("GEMINI_API_KEY is missing in environment.");
+    throw new AppError("AI service unavailable — API key not configured.", 503);
   }
 
   const systemPrompt = `You are a knowledge extraction system for a customer support platform. You will be
